@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>smell this~</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* iOS-style typography and dark mode base */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #000000;
+            color: #FFFFFF;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden-screen {
+            display: none !important;
+        }
+        
+        .quiz-container {
+            max-width: 500px; /* Slightly narrower for iOS feel */
+            margin: 0 auto;
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Custom iOS scrollbar hiding for cleaner look */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 sm:p-6 bg-black">
+
+    <div class="quiz-container w-full bg-[#1C1C1E] rounded-[32px] shadow-2xl overflow-hidden relative border border-[#38383A]">
+        
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="p-8 sm:p-10 text-center fade-in flex flex-col h-full justify-center">
+            <div class="mb-10">
+                <div class="w-20 h-20 bg-[#2C2C2E] rounded-[22px] flex items-center justify-center mx-auto mb-6 shadow-sm border border-[#38383A]">
+                    <i class="fa-solid fa-spray-can-sparkles text-3xl text-[#FF2D55]"></i>
+                </div>
+                <h1 class="text-3xl font-bold mb-3 text-white tracking-tight">smell this~</h1>
+                <p class="text-[#EBEBF5] opacity-60 mb-8 text-[15px] leading-relaxed">Designer Perfumes, Free Shipping, Real Sales Assistant (no AI bots, we promise.)</p>
+                
+                <div class="bg-[#2C2C2E] rounded-2xl p-6 mb-4 text-left border border-[#38383A]">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="bg-[#FF2D55]/20 p-2 rounded-full">
+                            <i class="fa-solid fa-gift text-[#FF2D55]"></i>
+                        </div>
+                        <h2 class="text-[19px] font-semibold text-white tracking-tight">Special Offer</h2>
+                    </div>
+                    <p class="text-[#EBEBF5] opacity-70 text-[15px] leading-snug">Complete the quiz and unlock a <strong>10% discount</strong> on your favorite scent or a new discovery full-size bottle.</p>
+                </div>
+            </div>
+            <button onclick="startQuiz()" class="w-full bg-white hover:bg-gray-200 text-black font-semibold py-4 px-6 rounded-2xl transition duration-200 text-[17px] mt-auto active:scale-[0.98]">
+                Start Quiz
+            </button>
+        </div>
+
+        <div id="quiz-screen" class="hidden-screen p-6 sm:p-10 fade-in flex flex-col h-full">
+            
+            <!-- Progress Bar -->
+            <div class="w-full bg-[#2C2C2E] rounded-full h-1.5 mb-8 overflow-hidden">
+                <div id="progress-bar" class="bg-[#FF2D55] h-1.5 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+            </div>
+
+            <div id="question-container" class="flex-grow flex flex-col justify-center mb-8">
+                <h2 id="question-text" class="text-2xl font-bold mb-8 text-center text-white tracking-tight">Question goes here</h2>
+                <div id="options-container" class="space-y-3 max-w-md mx-auto w-full">
+                    <!-- Options will be injected here -->
+                </div>
+            </div>
+            
+            <div class="mt-auto flex justify-between items-center text-[15px] font-medium border-t border-[#38383A] pt-4">
+                <button id="back-btn" onclick="previousQuestion()" class="hidden text-[#0A84FF] active:opacity-70 transition-opacity flex items-center gap-1">
+                    <i class="fa-solid fa-chevron-left text-sm"></i> Back
+                </button>
+                <span id="question-counter" class="text-[#EBEBF5] opacity-50 ml-auto">1 of 5</span>
+            </div>
+        </div>
+
+        <div id="final-screen" class="hidden-screen p-6 sm:p-10 text-center fade-in bg-[#1C1C1E] flex flex-col h-full overflow-y-auto">
+            <div class="mb-4 mt-4">
+                <h2 class="text-2xl font-bold mb-2 text-white tracking-tight">Profile Ready</h2>
+                <p class="text-[#EBEBF5] opacity-60 text-[15px] mb-8">We've crafted a unique profile code just for you.</p>
+                
+                <!-- Code Display (iOS Style Card) -->
+                <div class="bg-[#2C2C2E] rounded-2xl p-5 mb-8 relative border border-[#38383A] flex flex-col items-center">
+                    <div class="absolute -top-3 bg-[#FF2D55] text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wide shadow-lg border border-[#1C1C1E]">
+                        10% OFF
+                    </div>
+                    <span class="text-[#EBEBF5] opacity-50 text-[13px] uppercase tracking-wider font-semibold mb-2 mt-2">Your Code</span>
+                    <div class="flex items-center gap-3 w-full justify-center">
+                        <span id="profile-code" class="text-3xl font-mono font-medium text-white tracking-widest">----</span>
+                        <button onclick="copyCode()" class="w-10 h-10 bg-[#3A3A3C] text-[#EBEBF5] rounded-full flex items-center justify-center active:bg-[#48484A] transition-colors" title="Copy Code">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                    <p id="copy-message" class="text-[#34C759] text-[13px] mt-2 opacity-0 transition-opacity duration-300 font-medium">Copied to clipboard!</p>
+                </div>
+
+                <div class="bg-[#2C2C2E] border border-[#38383A] rounded-2xl p-4 mb-8 text-left">
+                    <div class="flex items-center gap-4">
+                        <img src="https://securesignin.echannelhub.com/Images/21/images/chub/YSLMP30-240916035430513.jpg" alt="YSL Mon Paris" class="w-20 h-24 object-cover rounded-[14px] bg-white flex-shrink-0">
+                        <div class="flex-grow">
+                            <h3 class="text-[17px] font-semibold text-white leading-tight mb-1">YSL Mon Paris</h3>
+                            <p class="text-[13px] text-[#EBEBF5] opacity-60 mb-2">Large Size (90ml)</p>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[19px] font-bold text-white">$65.00</span>
+                                <span class="text-[14px] text-[#EBEBF5] opacity-40 line-through">$99.99</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-2 text-left">
+                    <h4 class="text-white font-semibold text-[17px] mb-1">Claim your offer</h4>
+                    <p class="text-[#EBEBF5] opacity-60 text-[14px] mb-4">Connect with us to finalize your order.</p>
+                    
+                    <div class="flex flex-col gap-3">
+                        <!-- iOS Messages Style Button -->
+                        <a href="sms:+15674174018?body=Hi! I just completed the scent quiz and my profile code is..." class="w-full bg-[#34C759] active:bg-[#2EB850] text-white py-3.5 px-4 rounded-xl flex items-center justify-center transition-colors font-semibold text-[16px]">
+                            <i class="fa-solid fa-message mr-2"></i> Text us (+1 567 417 4018)
+                        </a>
+                        
+                        <!-- WhatsApp Button -->
+                        <a href="https://wa.me/15674174018?text=Hi! I just completed the scent quiz..." target="_blank" class="w-full bg-[#25D366] active:bg-[#20BD5A] text-white py-3.5 px-4 rounded-xl flex items-center justify-center transition-colors font-semibold text-[16px]">
+                            <i class="fa-brands fa-whatsapp mr-2 text-lg"></i> WhatsApp
+                        </a>
+                        
+                        <!-- Instagram Button -->
+                        <a href="https://instagram.com/skyeprobably" target="_blank" class="w-full bg-[#2C2C2E] active:bg-[#3A3A3C] text-white py-3.5 px-4 rounded-xl flex items-center justify-center transition-colors font-semibold text-[16px] border border-[#38383A]">
+                            <i class="fa-brands fa-instagram mr-2 text-lg text-[#E1306C]"></i> @skyeprobably
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz Data
+        const questions = [
+            {
+                question: "What is your favorite season?",
+                options: [
+                    { text: "Spring - Blooming flowers and fresh air", code: "S" },
+                    { text: "Summer - Warm sun and ocean breezes", code: "U" },
+                    { text: "Autumn - Crisp leaves and cozy evenings", code: "A" },
+                    { text: "Winter - Crisp air and warm fires", code: "W" }
+                ]
+            },
+            {
+                question: "How would you describe your ideal weekend?",
+                options: [
+                    { text: "Reading a book in a quiet café", code: "R" },
+                    { text: "Attending a glamorous party", code: "G" },
+                    { text: "Hiking in nature", code: "N" },
+                    { text: "Exploring a new city", code: "E" }
+                ]
+            },
+            {
+                question: "Which flavor profile appeals to you most?",
+                options: [
+                    { text: "Sweet and fruity", code: "F" },
+                    { text: "Spicy and warm", code: "P" },
+                    { text: "Clean and refreshing", code: "C" },
+                    { text: "Rich and earthy", code: "R" }
+                ]
+            },
+            {
+                question: "What is your preferred aesthetic?",
+                options: [
+                    { text: "Minimalist and modern", code: "M" },
+                    { text: "Vintage and romantic", code: "V" },
+                    { text: "Bold and edgy", code: "B" },
+                    { text: "Classic and elegant", code: "C" }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+
+        // DOM Elements
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const finalScreen = document.getElementById('final-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        const backBtn = document.getElementById('back-btn');
+        const profileCodeDisplay = document.getElementById('profile-code');
+
+        function startQuiz() {
+            welcomeScreen.classList.add('hidden-screen');
+            quizScreen.classList.remove('hidden-screen');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const currentQ = questions[currentQuestionIndex];
+            questionText.textContent = currentQ.question;
+            
+            // Update progress and counter
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            questionCounter.textContent = `${currentQuestionIndex + 1} of ${questions.length}`;
+
+            // Show/hide back button
+            if (currentQuestionIndex > 0) {
+                backBtn.classList.remove('hidden');
+            } else {
+                backBtn.classList.add('hidden');
+            }
+
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+
+            // Create option buttons with iOS styling
+            currentQ.options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded-[14px] bg-[#2C2C2E] border border-transparent text-[#EBEBF5] font-medium text-[16px] transition-all duration-200 active:bg-[#3A3A3C]';
+                btn.textContent = option.text;
+                
+                // If this option was previously selected, style it as active (iOS Pink accent)
+                if(userAnswers[currentQuestionIndex] === option.code) {
+                    btn.classList.add('border-[#FF2D55]', 'bg-[#FF2D55]/10', 'text-[#FF2D55]');
+                    btn.classList.remove('bg-[#2C2C2E]', 'text-[#EBEBF5]');
+                }
+
+                btn.onclick = () => selectOption(option.code, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(code, btnElement) {
+            // Save answer
+            userAnswers[currentQuestionIndex] = code;
+            
+            // Visual feedback reset
+            const allBtns = optionsContainer.querySelectorAll('button');
+            allBtns.forEach(b => {
+                b.classList.remove('border-[#FF2D55]', 'bg-[#FF2D55]/10', 'text-[#FF2D55]');
+                b.classList.add('bg-[#2C2C2E]', 'text-[#EBEBF5]');
+            });
+            
+            // Apply active state to selected
+            btnElement.classList.add('border-[#FF2D55]', 'bg-[#FF2D55]/10', 'text-[#FF2D55]');
+            btnElement.classList.remove('bg-[#2C2C2E]', 'text-[#EBEBF5]');
+
+            // Brief delay before moving to next question
+            setTimeout(() => {
+                if (currentQuestionIndex < questions.length - 1) {
+                    currentQuestionIndex++;
+                    
+                    // Add a quick fade effect between questions
+                    optionsContainer.style.opacity = '0';
+                    questionText.style.opacity = '0';
+                    
+                    setTimeout(() => {
+                        loadQuestion();
+                        optionsContainer.style.opacity = '1';
+                        questionText.style.opacity = '1';
+                        optionsContainer.style.transition = 'opacity 0.2s ease-in';
+                        questionText.style.transition = 'opacity 0.2s ease-in';
+                    }, 150);
+
+                } else {
+                    finishQuiz();
+                }
+            }, 300); // 300ms delay feels native
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function finishQuiz() {
+            quizScreen.classList.add('hidden-screen');
+            finalScreen.classList.remove('hidden-screen');
+            
+            // Generate Profile Code
+            const baseCode = userAnswers.join('');
+            const randomNums = Math.floor(100 + Math.random() * 900); 
+            const finalCode = `${baseCode}-${randomNums}X`;
+            
+            profileCodeDisplay.textContent = finalCode;
+
+            // Dynamically update SMS and WhatsApp links with the specific phone number
+            const targetPhone = "15674174018";
+            
+            const smsLink = document.querySelector('a[href^="sms:"]');
+            if(smsLink) {
+                smsLink.href = `sms:+${targetPhone}?body=Hi! I just completed the scent quiz and my profile code is ${finalCode}. I'd like to use my 10% discount!`;
+            }
+            
+            const waLink = document.querySelector('a[href^="https://wa.me"]');
+            if(waLink) {
+                 waLink.href = `https://wa.me/${targetPhone}?text=Hi! I just completed the scent quiz and my profile code is ${finalCode}. I'd like to use my 10% discount!`;
+            }
+        }
+
+        function copyCode() {
+            const codeText = profileCodeDisplay.textContent;
+            
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = codeText;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            
+            try {
+                document.execCommand('copy');
+                const copyMessage = document.getElementById('copy-message');
+                copyMessage.classList.remove('opacity-0');
+                
+                // Hide message after 2 seconds
+                setTimeout(() => {
+                    copyMessage.classList.add('opacity-0');
+                }, 2000);
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+            }
+            
+            document.body.removeChild(tempTextArea);
+        }
+    </script>
+</body>
+</html>
